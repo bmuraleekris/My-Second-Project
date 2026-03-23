@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %} Condition {% endblock %}
+
+{% block content %}
+
+     <h1>Welcome to sample condition html"</h1>
+        {% if data > 10 %}
+            <p>The number is positive.</p>
+        {% else %}
+            <p>The number is not positive.</p>
+        {% endif %}
+{% endblock %}
+
+<!-- 
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>My Django App</title>
+    </head>
+    <body>
+        <h1>Welcome to sample condition html"</h1>
+        {% if data > 10 %}
+            <p>The number is positive.</p>
+        {% else %}
+            <p>The number is not positive.</p>
+        {% endif %}
+    </body>
+</html> 
+-->

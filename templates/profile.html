@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %} Profile Upload {% endblock %}
+
+
+{% block content %}
+
+    <h1> Profile Resgistration </h1>
+
+    <form method ="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {{form.as_p}}
+        <button type = "submit">  Submit </button>
+    </form>
+    <h2> Uploaded profiles </h2>
+
+    {% for profile in profiles %}
+
+    <h3> {{profile.name}} </h3>
+    <img src="{{profile.profile_picture.url}}" id='profile'>
+    
+    {% endfor %}
+
+      
+{% endblock %}

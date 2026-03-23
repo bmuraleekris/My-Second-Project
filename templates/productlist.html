@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %} Add product {% endblock %}
+
+
+{% block content %}
+
+    <h1> Product List </h1>
+    <table border="1"> 
+        <thead> 
+            <tr>
+            <th> Product ID </th>
+            <th> Product Name </th>
+            <th> Price </th>
+            <th> Description </th>
+            <th> Edit </th>
+            <th> DElete </th>
+            </th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td>   {{ product.id}} </td>
+                <td>   {{ product.name}} </td>
+                <td>   {{ product.price}} </td>
+                <td>   {{ product.description}} </td>
+                <td> <a href= "{% url 'product_update' product.id %}"> Edit </a> </td>
+                <td> <a href= "{% url 'product_delete' product.id %}" > Delete </a>
+                </td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
+    </table>
+    
+{% endblock %}

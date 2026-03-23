@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %} Register {% endblock %}
+
+
+{% block content %}
+
+    <h1> Product Management System </h1>
+    <a href=" {% url 'product_create'%}" > Add product </a>
+    <a href=" {% url 'product_list'%}" > List of products </a>
+    <a href="{% url 'product_list' %}"> Delete Products </a>
+    <a> List Products </a>
+    <a> Update Products </a>
+    <a> Delete Products </a>
+      
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %} Add product {% endblock %}
+
+
+{% block content %}
+
+    <h1> Add product </h1>
+
+    <form method ="post" action="product_create">
+        {% csrf_token %}
+
+        {{form.as_p}}
+        <button type = "submit">  Submit </button>
+    </form>
+   
+      
+{% endblock %}

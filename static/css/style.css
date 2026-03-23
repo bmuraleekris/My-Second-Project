@@ -1,0 +1,22 @@
+*{
+    margin:0;
+    padding:0;
+}
+body {
+    margin: 10px;
+    background-color: rgb(205, 185, 234);
+}
+h1{
+    color: blue;
+    background-color: antiquewhite;
+}
+#logo {
+    height: 100px;
+    width : 600px;
+    border:1px solid black
+}
+#profile {
+    height: 200px;
+    width : 200px;
+    border:1px solid black
+}

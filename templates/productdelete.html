@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+    <h1> Delete Product </h1>
+    <p>Are you sure you want to delete """{{ product.name }}"""? </p>
+
+    <form method="POST" action = "">
+        {% csrf_token %}
+        <button type="submit" > Submit </button>
+        <a href="{% url 'product_list' %}">Cancel</a>
+    </form> 
+    <a href="{% url 'product_list' %}"> Cancel </a>
+
+{% endblock %}

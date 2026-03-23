@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Whack A Mole Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .stat {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            gap: 15px;
+            margin: 30px auto;
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 10px;
+            width: fit-content;
+        }
+
+        .hole {
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle at 30% 30%, #8B4513, #5C2E0C);
+            border-radius: 50%;
+            position: relative;
+            cursor: pointer;
+            box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.5), 0 2px 5px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transition: transform 0.1s;
+        }
+
+        .hole:active {
+            transform: scale(0.95);
+        }
+
+        .mole {
+            width: 80px;
+            height: 80px;
+            background: #D2B48C;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform 0.1s;
+            cursor: pointer;
+        }
+
+        .hole.active .mole {
+            transform: translate(-50%, -50%) scale(1);
+            animation: pop 0.3s ease-out;
+        }
+
+        @keyframes pop {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .mole::before {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: black;
+            border-radius: 50%;
+            top: 25%;
+            left: 30%;
+        }
+
+        .mole::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: black;
+            border-radius: 50%;
+            top: 25%;
+            right: 30%;
+        }
+
+        .mole-mouth {
+            position: absolute;
+            width: 20px;
+            height: 10px;
+            background: black;
+            border-radius: 0 0 20px 20px;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1.1em;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+            transition: background 0.3s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #764ba2;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .game-status {
+            font-size: 1.2em;
+            margin-top: 20px;
+            color: #333;
+            min-height: 30px;
+        }
+
+        .game-over {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+
+        .game-active {
+            color: #27ae60;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔨 Whack A Mole 🔨</h1>
+        
+        <div class="stats">
+            <div class="stat">
+                Score: <span id="score">0</span>
+            </div>
+            <div class="stat">
+                Time: <span id="timer">30</span>s
+            </div>
+        </div>
+
+        <div class="game-board" id="gameBoard">
+            <!-- Holes will be generated here -->
+        </div>
+
+        <div>
+            <button id="startBtn" onclick="startGame()">Start Game</button>
+            <button id="resetBtn" onclick="resetGame()" style="display: none;">Play Again</button>
+        </div>
+
+        <div class="game-status" id="gameStatus"></div>
+    </div>
+
+    <script>
+        const GAME_DURATION = 30; // seconds
+        let score = 0;
+        let timeLeft = GAME_DURATION;
+        let gameActive = false;
+        let currentMole = null;
+        let timerInterval = null;
+
+        // Create game board with 9 holes
+        function createBoard() {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            for (let i = 0; i < 9; i++) {
+                const hole = document.createElement('div');
+                hole.className = 'hole';
+                hole.id = `hole-${i}`;
+                
+                const mole = document.createElement('div');
+                mole.className = 'mole';
+                
+                const mouth = document.createElement('div');
+                mouth.className = 'mole-mouth';
+                mole.appendChild(mouth);
+                
+                hole.appendChild(mole);
+                hole.onclick = () => whackMole(hole);
+                
+                board.appendChild(hole);
+            }
+        }
+
+        function startGame() {
+            score = 0;
+            timeLeft = GAME_DURATION;
+            gameActive = true;
+            
+            document.getElementById('score').textContent = score;
+            document.getElementById('timer').textContent = timeLeft;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('resetBtn').style.display = 'none';
+            document.getElementById('gameStatus').textContent = '';
+            document.getElementById('gameStatus').className = 'game-status game-active';
+            document.getElementById('gameStatus').textContent = 'Game Started!';
+            
+            createBoard();
+            popMole();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function popMole() {
+            if (!gameActive) return;
+            
+            // Hide current mole
+            if (currentMole) {
+                currentMole.classList.remove('active');
+            }
+            
+            // Pick random hole
+            const holes = document.querySelectorAll('.hole');
+            const randomHole = holes[Math.floor(Math.random() * holes.length)];
+            randomHole.classList.add('active');
+            currentMole = randomHole;
+            
+            // Set timeout to hide mole
+            setTimeout(() => {
+                if (gameActive && currentMole === randomHole) {
+                    randomHole.classList.remove('active');
+                    popMole();
+                }
+            }, 800);
+        }
+
+        function whackMole(hole) {
+            if (!gameActive) return;
+            
+            if (hole === currentMole && hole.classList.contains('active')) {
+                score++;
+                document.getElementById('score').textContent = score;
+                hole.classList.remove('active');
+                currentMole = null;
+                
+                // Pop next mole faster
+                setTimeout(popMole, 100);
+            }
+        }
+
+        function endGame() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('resetBtn').style.display = 'inline-block';
+            
+            const board = document.getElementById('gameBoard');
+            board.querySelectorAll('.hole').forEach(hole => {
+                hole.classList.remove('active');
+            });
+            
+            document.getElementById('gameStatus').className = 'game-status game-over';
+            document.getElementById('gameStatus').textContent = `Game Over! Final Score: ${score} 🎉`;
+        }
+
+        function resetGame() {
+            startGame();
+        }
+
+        // Initialize board on load
+        createBoard();
+    </script>
+</body>
+</html>

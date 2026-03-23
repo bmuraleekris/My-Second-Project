@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <title>
+            {%block title%} My Site {%endblock%}
+        </title>
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    </head>
+
+    <body>
+        <header>
+            This is Header 
+            <h1> Welcome to my web page </h1>
+            <img src="{% static 'images/tree.jpg' %}" alt="logo"id="logo">
+            <nav>
+                <ul>
+                    <li><a href="temp">Template</a></li>
+                    <li><a href="loop">Loop</a></li>
+                    <li><a href="condition">Condition</a></li>
+                    <li><a href="product"> Products</a></li>
+                </ul>
+            </nav>
+        </header>
+        <main>
+            {% block content %}
+
+            {% endblock %}
+
+        </main>
+        <footer>
+            This is Footer
+        </footer>
+    </body>
+</html>

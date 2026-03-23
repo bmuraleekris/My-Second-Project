@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <title>
+            {%block title%} My Site {%endblock%}
+        </title>
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    </head>
+
+    <body>
+        <header>
+            This is Header 
+            <br> <br> 
+            <br> <br> 
+            <h1> Welcome to my Task application page </h1>
+            <img src="{% static 'images/task.jpeg' %}" alt="logo"id="logo">
+            <nav>
+                <ul>
+                    <li><a href="task">Task Home</a></li>
+                    <li><a href="task_create"> Create </a></li>
+                </ul>
+            </nav>
+        </header>
+        <main>
+            {% block content %}
+
+            {% endblock %}
+
+        </main>
+        <br> <br> 
+        <br> <br> 
+        <footer>
+            This is Footer
+        </footer>
+    </body>
+</html>

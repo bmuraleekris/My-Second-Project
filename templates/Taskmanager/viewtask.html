@@ -1,0 +1,46 @@
+{% extends "base1.html" %}
+
+{% block title %} View Task {% endblock %}
+
+
+{% block content %}
+    <h1> Task View Page </h1>
+<table border="1">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Details</th>
+            <th>Status</th>
+            <th>Created Date</th>
+            <th>Status</th>
+            <th> Cancel </th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for task in tasks %}
+        <tr>
+            <td>{{ task.title }}</td>
+            <td>{{ task.details }}</td>
+            <td>
+                {% if task.is_completed %}
+                    <span style="color: green;">Done</span>
+                {% else %}
+                    <span style="color: rgb(220, 7, 7);">Pending</span>
+                {% endif %}
+            </td>
+            <td>{{ task.created_at|date:"M d, Y H:i" }}</td>
+            <td>
+                <a href="{% url 'task_toggle' task.id %}">
+                    {% if task.is_completed %} Re-open {% else %} Complete {% endif %}
+                </a>
+            </td>
+            <td>
+                <a href="{% url 'task_delete' task.id %}" 
+                   onclick="return confirm('Are you sure?')">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+    
+{% endblock %}
